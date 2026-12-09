@@ -22,7 +22,8 @@ OUT = os.path.join(HERE, 'site')
 DOMAIN = CONF['domain']
 OLD = r'https?://(?:www\.)?' + re.escape(CONF['old'])
 # the sister sites' old domains, which now redirect: link to their new names directly
-SISTERS = {'tulsamobilitycompany.com': 'https://jpodsok.com', 'baystatesunway.com': 'https://jpodsma.com'}
+SISTERS = {'tulsamobilitycompany.com': 'https://jpodsok.com', 'baystatesunway.com': 'https://jpodsma.com',
+            'arizonamobilitycompany.com': 'https://jpodsaz.com'}
 
 
 def ids():
