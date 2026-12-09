@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Make JPodsOK.com from the static copy of TulsaMobilityCompany.com (WordPress).
+"""Make a JPods state site (JPodsOK.com, JPodsMA.com) from a static copy of its old WordPress site.
 
-    python3 build.py
+    python3 build.py          # reads site.json beside it: old domain, new domain, mirror folder
 
-Bill, 2026-12-08: convert TulsaMobilityCompany.com to JPodsOK.com and leave WordPress, without losing content.
+Bill, 2026-12-08: convert TulsaMobilityCompany.com to JPodsOK.com and BayStateSunWay.com to JPodsMA.com,
+and leave WordPress, without losing content. One script for both; site.json says which site.
 mirror/ holds every page and picture as WordPress rendered them (wget, plus each page and post by the address
 WordPress lists). This script copies them to site/, the folder Hostinger serves, and takes out what only
 WordPress could answer:
@@ -15,10 +16,13 @@ Every word and picture is kept. Run again after the copy is refreshed. Python st
 import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, 'mirror', 'www.tulsamobilitycompany.com')
+CONF = json.load(open(os.path.join(HERE, 'site.json')))
+SRC = os.path.join(HERE, 'mirror', CONF['mirror'])
 OUT = os.path.join(HERE, 'site')
-DOMAIN = 'https://jpodsok.com'
-OLD = r'https?://(?:www\.)?tulsamobilitycompany\.com'
+DOMAIN = CONF['domain']
+OLD = r'https?://(?:www\.)?' + re.escape(CONF['old'])
+# the sister sites' old domains, which now redirect: link to their new names directly
+SISTERS = {'tulsamobilitycompany.com': 'https://jpodsok.com', 'baystatesunway.com': 'https://jpodsma.com'}
 
 
 def ids():
@@ -46,12 +50,15 @@ def clean(html, paths):
     html = re.sub(r'(<link[^>]+rel=["\']canonical["\'][^>]+href=["\'])' + OLD, r'\1' + DOMAIN, html)
     html = re.sub(r'(<meta[^>]+content=["\'])' + OLD, r'\1' + DOMAIN, html)
     html = re.sub(OLD + r'(?=[/"\'])', '', html)
+    html = re.sub(r'https?:\\/\\/(?:www\.)?' + re.escape(CONF['old']), '', html)   # the same, escaped in script JSON
+    for old, new in SISTERS.items():
+        html = re.sub(r'https?://(?:www\.)?' + re.escape(old), new, html)
     return html
 
 
 def main():
     paths = ids()
-    # site/ is the git repo Hostinger deploys (JPods/jpodsok): empty it but keep .git and the README
+    # site/ is the git repo Hostinger deploys (JPods/<repo>): empty it but keep .git and the README
     os.makedirs(OUT, exist_ok=True)
     for name in os.listdir(OUT):
         if name in ('.git', 'README.md'):
@@ -76,7 +83,7 @@ def main():
     shutil.copyfile(os.path.join(HERE, 'htaccess'), os.path.join(OUT, '.htaccess'))
     # the tools that made it travel with it, so the repo alone can rebuild the site from a fresh copy
     os.makedirs(os.path.join(OUT, '_build'), exist_ok=True)
-    for name in ('build.py', 'htaccess'):
+    for name in ('build.py', 'htaccess', 'site.json'):
         shutil.copyfile(os.path.join(HERE, name), os.path.join(OUT, '_build', name))
     for name in ('ids_pages.json', 'ids_posts.json'):
         shutil.copyfile(os.path.join(HERE, 'mirror', name), os.path.join(OUT, '_build', name))
