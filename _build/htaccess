@@ -1,0 +1,9 @@
+# JPodsOK.com: a static copy of TulsaMobilityCompany.com (WordPress), made by build.py.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /index.html
+# Old WordPress addresses go to the home page.
+RedirectMatch 301 ^/(wp-admin|wp-login\.php|xmlrpc\.php|wp-json|feed|comments/feed)(/.*)?$ /
+# ?p=123 short links: build.py turns them into the page's own path inside the site; outside links land on the home page.
+# The README is for the repo, not the site.
+RedirectMatch 404 ^/README\.md$
